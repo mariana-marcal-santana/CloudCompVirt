@@ -16,6 +16,7 @@ public class WebServer {
         server.createContext("/fractals", new FractalsHandler());
         server.createContext("/dna", new DnaHandler());
         server.createContext("/grayscott", new GrayScottHandler());
+        //server.createContext("/metrics", new Metrics());
         server.start();
     }
 }
