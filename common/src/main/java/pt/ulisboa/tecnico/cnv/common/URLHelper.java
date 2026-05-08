@@ -1,15 +1,21 @@
 package pt.ulisboa.tecnico.cnv.common;
 
-public static class URLHelper {
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
-    private String extractRequestType(String path) {
+public class URLHelper {
+
+    public static String extractRequestType(String path) {
         if (path.contains("fractals")) return "fractals";
         if (path.contains("dna")) return "dna";
         if (path.contains("grayscott")) return "grayscott";
         return "unknown";
     }
     
-    private String createParamSignature(Map<String, String> params) {
+    public static String createParamSignature(Map<String, String> params) {
         List<String> sortedKeys = new ArrayList<>(params.keySet());
         Collections.sort(sortedKeys);
         StringBuilder sb = new StringBuilder();
@@ -19,7 +25,7 @@ public static class URLHelper {
         return sb.toString();
     }
     
-    private Map<String, String> queryToMap(String query) {
+    public static Map<String, String> queryToMap(String query) {
         Map<String, String> result = new HashMap<>();
         if (query == null) return result;
         

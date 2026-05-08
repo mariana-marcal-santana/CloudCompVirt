@@ -7,6 +7,8 @@ import software.amazon.awssdk.services.ec2.Ec2Client;
 // import software.amazon.awssdk.services.lambda.LambdaClient;
 // import software.amazon.awssdk.services.lambda.model.InvokeRequest;
 // import software.amazon.awssdk.services.lambda.model.InvokeResponse;
+import com.amazonaws.services.ec2.*;
+import com.amazonaws.services.ec2.model.*;
 import software.amazon.awssdk.core.SdkBytes;
 
 import java.io.IOException;
@@ -21,6 +23,9 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import pt.ulisboa.tecnico.cnv.complexity.Complexity;
+import pt.ulisboa.tecnico.cnv.complexity.ComplexityRecord;
+import pt.ulisboa.tecnico.cnv.complexity.MetricsStorage;
+// import pt.ulisboa.tecnico.cnv.autoscaler.AutoScaler;   TODO
 import pt.ulisboa.tecnico.cnv.common.URLHelper;
 
 public class LoadBalancer {
@@ -150,7 +155,7 @@ public class LoadBalancer {
                     complexity
                 );
                 
-                metricsStorage.storeComplexity(record);
+                metricsStorage.add(record);
                 System.out.printf("Worker %s returned and stored complexity: %.2f for %s%n", 
                     worker.ip, complexity, requestType);
             }

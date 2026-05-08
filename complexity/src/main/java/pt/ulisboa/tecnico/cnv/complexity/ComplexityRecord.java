@@ -57,7 +57,7 @@ public class ComplexityRecord {
         this.timestamp = timestamp;
     }
 
-    private void toString() {
-        return "Complexity Record " + requestKey; // TODO: also print estimated and true complexity
-    }
+    // private void toString() {
+    //     return "Complexity Record " + requestKey; // TODO: also print estimated and true complexity
+    // }
 }
