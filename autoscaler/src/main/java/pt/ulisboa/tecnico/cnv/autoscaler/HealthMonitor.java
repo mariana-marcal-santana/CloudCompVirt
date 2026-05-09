@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-//import com.amazonaws.services.ec2.model.Instance;
+import com.amazonaws.services.ec2.model.Instance;
 
 public class HealthMonitor implements Runnable {
 
@@ -20,12 +20,6 @@ public class HealthMonitor implements Runnable {
 
     private final Set<String> healthyInstances = ConcurrentHashMap.newKeySet();
     private final Map<String, Integer> failureCounter = new ConcurrentHashMap<>();
-
-    private final LoadBalancer loadBalancer;
-
-    public HealthMonitor(LoadBalancer loadBalancer) {
-        this.loadBalancer = loadBalancer;
-    }
 
     @Override
     public void run() {
@@ -46,7 +40,7 @@ public class HealthMonitor implements Runnable {
 
                 for (Instance instance : runningInstances) {
 
-                    String ip = instance.getIp();
+                    String ip = instance.getPrivateIpAddress();
                     activeIps.add(ip);
                     boolean isHealthy = checkHealth(client, ip);
 
@@ -94,7 +88,7 @@ public class HealthMonitor implements Runnable {
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
             return response.statusCode() == 200;
         } catch (Exception e) {
-            logger.warning("Health check failed for " + ip + ": " + e.getMessage());
+            System.err.println("Health check failed for instance with IP " + ip + ": " + e.getMessage());
             return false;
         }
     }
