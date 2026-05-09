@@ -3,3 +3,6 @@
 *.properties
 *.jar
 .DS_Store
+*.fasta
+*.html
+.vscode
