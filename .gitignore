@@ -2,3 +2,4 @@
 *.lst
 *.properties
 *.jar
+.DS_Store
