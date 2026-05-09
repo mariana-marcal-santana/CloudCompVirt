@@ -20,6 +20,8 @@
         <module>grayscott</module>
         <module>webserver</module>
         <module>loadbalancer</module>
+        <module>autoscaler</module>
+        <module>cloudwatch</module>
     </modules>
 
     <build>
