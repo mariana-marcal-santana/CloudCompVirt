@@ -139,26 +139,27 @@ public class LoadBalancer {
             
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             
-            // Extract complexity from response header (set by worker)
-            String complexityStr = response.headers().firstValue("X-Complexity").orElse("0");
+            // TODO : verificar -> acho que os CRs não vao ser guardados aqui mas sim pelo WorkloadAnalyser quando este é chamado nos handlers 
+            // // Extract complexity from response header (set by worker)
+            // String complexityStr = response.headers().firstValue("X-Complexity").orElse("0");
             
-            // Store complexity using the constructor
-            if (!"0".equals(complexityStr)) {
-                double complexity = Double.parseDouble(complexityStr);
-                Map<String, String> params = URLHelper.queryToMap(query);
-                String paramSignature = URLHelper.createParamSignature(params);
+            // // Store complexity using the constructor
+            // if (!"0".equals(complexityStr)) {
+            //     double complexity = Double.parseDouble(complexityStr);
+            //     Map<String, String> params = URLHelper.queryToMap(query);
+            //     String paramSignature = URLHelper.createParamSignature(params);
                 
-                // Using the convenience constructor (auto-sets timestamp)
-                ComplexityRecord record = new ComplexityRecord(
-                    requestType,
-                    paramSignature,
-                    complexity
-                );
+            //     // Using the convenience constructor (auto-sets timestamp)
+            //     ComplexityRecord record = new ComplexityRecord(
+            //         requestType,
+            //         paramSignature,
+            //         complexity
+            //     );
                 
-                metricsStorage.add(record);
-                System.out.printf("Worker %s returned and stored complexity: %.2f for %s%n", 
-                    worker.ip, complexity, requestType);
-            }
+            //     metricsStorage.add(record);
+            //     System.out.printf("Worker %s returned and stored complexity: %.2f for %s%n", 
+            //         worker.ip, complexity, requestType);
+            // }
             
             return response.body();
             
