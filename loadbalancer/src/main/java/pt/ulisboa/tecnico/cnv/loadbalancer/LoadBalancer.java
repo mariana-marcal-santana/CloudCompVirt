@@ -3,13 +3,13 @@ package pt.ulisboa.tecnico.cnv.loadbalancer;
 import com.sun.net.httpserver.HttpServer;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpExchange;
-import software.amazon.awssdk.services.ec2.Ec2Client;
+//import software.amazon.awssdk.services.ec2.Ec2Client;
 // import software.amazon.awssdk.services.lambda.LambdaClient;
 // import software.amazon.awssdk.services.lambda.model.InvokeRequest;
 // import software.amazon.awssdk.services.lambda.model.InvokeResponse;
-import com.amazonaws.services.ec2.*;
-import com.amazonaws.services.ec2.model.*;
-import software.amazon.awssdk.core.SdkBytes;
+//import com.amazonaws.services.ec2.*;
+// import com.amazonaws.services.ec2.model.*;
+//import software.amazon.awssdk.core.SdkBytes;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import pt.ulisboa.tecnico.cnv.complexity.Complexity;
 import pt.ulisboa.tecnico.cnv.complexity.ComplexityRecord;
 import pt.ulisboa.tecnico.cnv.complexity.MetricsStorage;
-// import pt.ulisboa.tecnico.cnv.autoscaler.AutoScaler;   TODO
+//import pt.ulisboa.tecnico.cnv.autoscaler.AutoScaler;
 import pt.ulisboa.tecnico.cnv.common.URLHelper;
 
 public class LoadBalancer {

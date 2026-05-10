@@ -19,6 +19,8 @@
         <module>dna</module>
         <module>grayscott</module>
         <module>webserver</module>
+        <module>cloudwatch</module>
+        <module>autoscaler</module>
         <module>loadbalancer</module>
     </modules>
 
