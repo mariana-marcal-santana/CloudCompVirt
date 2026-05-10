@@ -7,9 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-
 import javassist.CannotCompileException;
 import javassist.CtBehavior;
 import pt.ulisboa.tecnico.cnv.complexity.ComplexityRecord;
@@ -48,39 +45,11 @@ public class WorkloadAnalyser extends CodeDumper {
         cr.nmethods++;
     }
 
-    // print statistics to file
-    public static void printStatistics(String requestInfo) {
-        long tid = Thread.currentThread().getId();
-
-        ComplexityRecord cr = threadComplexityRecords.get(tid);
-        if (cr == null) {
-            System.out.println("No ComplexityRecord found for thread " + tid);
-            return;
-        }
-
-        Statistics jsonOutput = new Statistics(tid, requestInfo, m);
-        Gson gson = new GsonBuilder().setPrettyPrinting().create();
-        String json = gson.toJson(jsonOutput);
-
-        try {
-            File dir = new File("statistics");
-            if (!dir.exists()) {
-                dir.mkdirs();
-            }
-            String filename = "statistics" + "/req-" + tid + ".json";
-            try (FileWriter writer = new FileWriter(filename)) {
-                writer.write(json);
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-    
     @Override
     protected void transform(CtBehavior behavior) throws Exception {
         super.transform(behavior);
         behavior.insertAfter(String.format("%s.incBehavior(\"%s\");", WorkloadAnalyser.class.getName(), behavior.getLongName()));
-
+        
         if (behavior.getName().equals("main")) {
             behavior.insertAfter(String.format("%s.printStatistics();", WorkloadAnalyser.class.getName()));
         }
@@ -91,8 +60,32 @@ public class WorkloadAnalyser extends CodeDumper {
         super.transform(block);
         block.behavior.insertAt(block.line, String.format("%s.incBasicBlock(%s, %s);", WorkloadAnalyser.class.getName(), block.getPosition(), block.getLength()));
     }
-
+    
     public static Map<Long, ComplexityRecord> getThreadComplexityRecords() {
         return threadComplexityRecords;
+    }
+
+    // write statistics to correspondent file
+    public static void printStatistics(String requestInfo) {
+        long tid = Thread.currentThread().getId();
+
+        ComplexityRecord cr = threadComplexityRecords.get(tid);
+        if (cr == null) {
+            System.out.println("No ComplexityRecord found for thread " + tid);
+            return;
+        }
+
+        try {
+            File file = new File("complexity/complexities.csv");
+            boolean writeHeader = !file.exists() || file.length() == 0;
+            String header = "requestType, width, height, maxIterations, size, F, K, seedMode, stopOnExtinction, inLength, seq1Length, seq2Length, stopOnFirst, nmethods, nblocks, ninsts";
+            
+            try (FileWriter writer = new FileWriter(filename, true)) {
+                if (writeHeader) { writer.write(header); }
+                writer.write(cr.toCsvKey());
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 }

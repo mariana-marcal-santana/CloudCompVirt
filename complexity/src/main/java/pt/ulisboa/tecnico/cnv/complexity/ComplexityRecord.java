@@ -6,9 +6,21 @@ public class ComplexityRecord {
     private double estimatedComplexity;
     private long timestamp;
 
-    public long nmethods;
-    public long nblocks;
-    public long ninsts;
+    public long nmethods, nblocks, ninsts;
+
+    // Fractals (maxIterations also for Gray‑Scott)
+    public int width, height, maxIterations;
+
+    // Gray‑Scott
+    public int size;
+    public double F, K;
+    public String seedMode;
+    public boolean stopOnExtinction;
+
+    // DNA
+    public int minLength;
+    public int seq1Length, seq2Length;
+    public boolean stopOnFirst;
     
     // Default constructor (required for some frameworks)
     public ComplexityRecord() {}
@@ -61,7 +73,20 @@ public class ComplexityRecord {
         this.timestamp = timestamp;
     }
 
-    // private void toString() {
-    //     return "Complexity Record " + requestKey; // TODO: also print estimated and true complexity
-    // }
+    public String toCsvKey() {
+        // requestType, width, height, maxIterations, size, F, K, seedMode, stopOnExtinction, minLength, seq1Length, seq2Length, stopOnFirst, nmethods, nblocks, ninsts
+        switch (requestType.toLowerCase()) {
+            case "fractals":
+                return String.format("%s,%d,%d,%d,null,null,null,null,null,null,null,null,null,%d,%d,%d",
+                        requestType, width, height, maxIterations, nmethods, nblocks, ninsts);
+            case "grayscott":
+                return String.format("%s,null,null,%d,%d,%.6f,%.6f,%s,%b,null,null,null,null,%d,%d,%d",
+                        requestType, maxIterations, size, F, K, seedMode, stopOnExtinction, nmethods, nblocks, ninsts);
+            case "dna":
+                return String.format("%s,null,null,null,null,null,null,null,null,%d,%d,%d,%b,%d,%d,%d",
+                        requestType, minLength, seq1Length, seq2Length, stopOnFirst, nmethods, nblocks, ninsts);
+            default:
+                return "";
+        }
+    }
 }
