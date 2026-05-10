@@ -5,6 +5,10 @@ public class ComplexityRecord {
     private String paramSignature;
     private double estimatedComplexity;
     private long timestamp;
+
+    public long nmethods;
+    public long nblocks;
+    public long ninsts;
     
     // Default constructor (required for some frameworks)
     public ComplexityRecord() {}
