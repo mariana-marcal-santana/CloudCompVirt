@@ -11,7 +11,7 @@ public class MetricsStorage {
     private static MetricsStorage instance;
     private final List<ComplexityRecord> complexityRecords = Collections.synchronizedList(new ArrayList<>());
 
-    private MetricsStorage() {}
+    public MetricsStorage() {}
 
     // thread-safe synchronized access
     public static synchronized MetricsStorage getInstance() {
