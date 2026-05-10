@@ -89,4 +89,11 @@ public class ComplexityRecord {
                 return "";
         }
     }
+
+    public void reset() {
+        // TODO: check if more is needed to reset
+        nmethods = 0;
+        nblocks = 0;
+        ninsts = 0;
+    }
 }

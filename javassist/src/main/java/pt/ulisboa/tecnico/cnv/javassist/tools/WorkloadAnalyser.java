@@ -80,7 +80,7 @@ public class WorkloadAnalyser extends CodeDumper {
             boolean writeHeader = !file.exists() || file.length() == 0;
             String header = "requestType, width, height, maxIterations, size, F, K, seedMode, stopOnExtinction, inLength, seq1Length, seq2Length, stopOnFirst, nmethods, nblocks, ninsts";
             
-            try (FileWriter writer = new FileWriter(filename, true)) {
+            try (FileWriter writer = new FileWriter(file, true)) {
                 if (writeHeader) { writer.write(header); }
                 writer.write(cr.toCsvKey());
             }
