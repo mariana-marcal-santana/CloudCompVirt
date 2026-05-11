@@ -11,11 +11,11 @@ public class Complexity {
         String paramSignature = URLHelper.createParamSignature(params);
 
         // Usar o singleton do ComplexityStorage (está no mesmo pacote)
-        ComplexityRecord record = ComplexityStorage.getInstance().getLatestComplexity(requestType, paramSignature);
+        // ComplexityRecord record = ComplexityStorage.getInstance().getLatestComplexity(requestType, paramSignature);
 
-        if (record != null) {
-            return record.getEstimatedComplexity();
-        }
+        // if (record != null) {
+        //     return record.getEstimatedComplexity();
+        // }
 
         return heuristicComplexity(requestType, params);
     }

@@ -3,7 +3,7 @@ package pt.ulisboa.tecnico.cnv.complexity;
 public class ComplexityRecord {
     private String requestType;
     private String paramSignature;
-    private double estimatedComplexity;
+    private double complexity;
     private long timestamp;
 
     public long nmethods, nblocks, ninsts;
@@ -27,17 +27,17 @@ public class ComplexityRecord {
     
     // Constructor with all fields
     public ComplexityRecord(String requestType, String paramSignature, 
-                           double estimatedComplexity, long timestamp) {
+                           double complexity, long timestamp) {
         this.requestType = requestType;
         this.paramSignature = paramSignature;
-        this.estimatedComplexity = estimatedComplexity;
+        this.complexity = complexity;
         this.timestamp = timestamp;
     }
     
     // Convenience constructor without timestamp (uses current time)
     public ComplexityRecord(String requestType, String paramSignature, 
-                           double estimatedComplexity) {
-        this(requestType, paramSignature, estimatedComplexity, System.currentTimeMillis());
+                           double complexity) {
+        this(requestType, paramSignature, complexity, System.currentTimeMillis());
     }
     
     // Getters and setters
@@ -57,12 +57,12 @@ public class ComplexityRecord {
         this.paramSignature = paramSignature;
     }
     
-    public double getEstimatedComplexity() {
-        return estimatedComplexity;
+    public double getComplexity() {
+        return complexity;
     }
     
-    public void setEstimatedComplexity(double estimatedComplexity) {
-        this.estimatedComplexity = estimatedComplexity;
+    public void setComplexity(double complexity) {
+        this.complexity = complexity;
     }
     
     public long getTimestamp() {
@@ -71,6 +71,76 @@ public class ComplexityRecord {
     
     public void setTimestamp(long timestamp) {
         this.timestamp = timestamp;
+    }
+
+    public void setWidth(int width) {
+        this.width = width;
+    }
+
+    public void setHeight(int height) {
+        this.height = height;
+    }
+
+    public void setMaxIterations(int maxIterations) {
+        this.maxIterations = maxIterations;
+    }
+
+    public void setSize(int size) {
+        this.size = size;
+    }
+
+    public void setF(double f) {
+        F = f;
+    }
+
+    public void setK(double k) {
+        K = k;
+    }
+
+    public void setSeedMode(String seedMode) {
+        this.seedMode = seedMode;
+    }
+
+    public void setStopOnExtinction(boolean stopOnExtinction) {
+        this.stopOnExtinction = stopOnExtinction;
+    }
+
+    public void setMinLength(int minLength) {
+        this.minLength = minLength;
+    }
+
+    public void setSeq1Length(int seq1Length) {
+        this.seq1Length = seq1Length;
+    }
+
+    public void setSeq2Length(int seq2Length) {
+        this.seq2Length = seq2Length;
+    }
+
+    public void setStopOnFirst(boolean stopOnFirst) {
+        this.stopOnFirst = stopOnFirst;
+    }
+
+    public void setFractalsParams(int width, int height, int maxIterations) {
+        this.width = width;
+        this.height = height;
+        this.maxIterations = maxIterations;
+    }
+
+    public void setGrayscottParams(int size, int maxIterations, double F, double K, String seedMode, boolean stopOnExtinction) {
+        this.size = size;
+        this.maxIterations = maxIterations;
+        this.F = F;
+        this.K = K;
+        this.seedMode = seedMode;
+        this.stopOnExtinction = stopOnExtinction;
+    }
+
+    public void setDnaParams(int minLength, int seq1Length, int seq2Length, boolean stopOnFirst) {
+        this.minLength = minLength;
+        this.seq1Length = seq1Length;
+        this.seq2Length = seq2Length;
+        this.stopOnFirst = stopOnFirst;
     }
 
     public String toCsvKey() {

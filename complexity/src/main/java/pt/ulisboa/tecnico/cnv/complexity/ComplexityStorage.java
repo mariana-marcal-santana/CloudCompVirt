@@ -1,40 +1,65 @@
 package pt.ulisboa.tecnico.cnv.complexity;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import software.amazon.awssdk.enhanced.dynamodb.*;
+import software.amazon.awssdk.enhanced.dynamodb.model.CreateTableEnhancedRequest;
+import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.dynamodb.model.DescribeTableRequest;
+import software.amazon.awssdk.services.dynamodb.model.ListTablesResponse;
+import software.amazon.awssdk.services.dynamodb.model.ProvisionedThroughput;
 
 public class ComplexityStorage {
-    
-    //TODO: in the future DymanoDB instance, for now just a collection of ComplexityRecords
 
-    private static ComplexityStorage instance;
-    private final List<ComplexityRecord> complexityRecords = Collections.synchronizedList(new ArrayList<>());
+
+    private static final DynamoDbClient dynamoClient = DynamoDbClient.builder().region(Region.of("us-east-1")).build();
+    private static final DynamoDbEnhancedClient enhancedClient = DynamoDbEnhancedClient.builder().dynamoDbClient(dynamoClient).build();
+    private static final DynamoDbTable<ComplexityRecord> complexityTable = enhancedClient.table("COMPLEXITY", TableSchema.fromBean(ComplexityRecord.class));
 
     public ComplexityStorage() {}
 
-    // thread-safe synchronized access
-    public static synchronized ComplexityStorage getInstance() {
-        if (instance == null) instance = new ComplexityStorage();
-        return instance;
-    }
+    public static void createTable() {
+        ListTablesResponse listTables = dynamoClient.listTables();
+        if (!listTables.tableNames().contains("COMPLEXITY")) {
 
-    public void add(ComplexityRecord complexityRecord) {
-        complexityRecords.add(complexityRecord);
-    }
+            try {
+                complexityTable.createTable(CreateTableEnhancedRequest.builder()
+                        .provisionedThroughput(ProvisionedThroughput.builder()
+                                .readCapacityUnits(5L)
+                                .writeCapacityUnits(5L)
+                                .build())
+                        .build());
 
-    public ComplexityRecord getLatestComplexity(String requestType, String paramSignature) {
-        synchronized (complexityRecords) {
-            ComplexityRecord latest = null;
-            for (ComplexityRecord r : complexityRecords) {
-                if (r.getRequestType().equals(requestType) && r.getParamSignature().equals(paramSignature)) {
-                    if (latest == null || r.getTimestamp() > latest.getTimestamp()) {
-                        latest = r;
-                    }
-                }
+                dynamoClient.waiter().waitUntilTableExists(
+                        DescribeTableRequest.builder().tableName("COMPLEXITY").build()
+                );
+
+            } catch (Exception e) {
+                e.printStackTrace();
             }
-            return latest;
-        }
+        } 
     }
 
+    public static void storeFractalsComplexity(long complexity, int width, int height, int maxIterations) {
+        ComplexityRecord cr = new ComplexityRecord();
+        cr.setRequestType("FRACTALS");
+        cr.setFractalsParams(width, height, maxIterations);
+        cr.setComplexity(complexity);
+        complexityTable.putItem(cr);
+    }
+
+    public static void storeGrayscottComplexity(long complexity, int size, int maxIterations, double F, double K, String seedMode, boolean stopOnExtinction) {
+        ComplexityRecord cr = new ComplexityRecord();
+        cr.setRequestType("GRAYSCOTT");
+        cr.setGrayscottParams(size, maxIterations, F, K, seedMode, stopOnExtinction);
+        cr.setComplexity(complexity);
+        complexityTable.putItem(cr);
+    }
+
+    public static void storeDnaComplexity(long complexity, int minLength, int seq1Length, int seq2Length, boolean stopOnFirst) {
+        ComplexityRecord cr = new ComplexityRecord();
+        cr.setRequestType("FRACTALS");
+        cr.setDnaParams(minLength, seq1Length, seq2Length, stopOnFirst);
+        cr.setComplexity(complexity);
+        complexityTable.putItem(cr);
+    }
 }
