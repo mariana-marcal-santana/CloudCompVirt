@@ -73,9 +73,7 @@ public class FractalsHandler implements HttpHandler, RequestHandler<Map<String, 
             if (cr != null) {
                 cr.setRequestType("fractals");
                 cr.setParamSignature(URLHelper.createParamSignature(parameters));
-                cr.setWidth(width);
-                cr.setHeight(height);
-                cr.setMaxIterations(iterations);
+                cr.setFractalsParams(width, height, iterations);
             }
             WorkloadAnalyser.printStatistics(query);
 

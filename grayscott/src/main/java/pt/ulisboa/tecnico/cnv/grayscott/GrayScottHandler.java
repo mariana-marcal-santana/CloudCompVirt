@@ -16,6 +16,10 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 
+import pt.ulisboa.tecnico.cnv.common.URLHelper;
+import pt.ulisboa.tecnico.cnv.complexity.ComplexityRecord;
+import pt.ulisboa.tecnico.cnv.javassist.tools.WorkloadAnalyser;
+
 public class GrayScottHandler implements HttpHandler, RequestHandler<Map<String, String>, String> {
 
     /**
@@ -56,6 +60,8 @@ public class GrayScottHandler implements HttpHandler, RequestHandler<Map<String,
         String query = requestedUri.getRawQuery();
         Map<String, String> parameters = queryToMap(query);
 
+        WorkloadAnalyser.resetComplexityRecordsForCurrentThread();
+
         try {
             int size = Integer.parseInt(parameters.getOrDefault("size", "256"));
             int maxIterations = Integer.parseInt(parameters.getOrDefault("maxIterations", "5000"));
@@ -65,6 +71,15 @@ public class GrayScottHandler implements HttpHandler, RequestHandler<Map<String,
             String seedMode = parameters.getOrDefault("seedMode", "center");
 
             String response = handleWorkload(size, maxIterations, F, K, stopOnExtinction, seedMode);
+
+            long tid = Thread.currentThread().getId();
+            ComplexityRecord cr = WorkloadAnalyser.getThreadComplexityRecords().get(tid);
+            if (cr != null) {
+                cr.setRequestType("grayscott");
+                cr.setParamSignature(URLHelper.createParamSignature(parameters));
+                cr.setGrayscottParams(size, maxIterations, F, K, seedMode, stopOnExtinction);
+            }
+            WorkloadAnalyser.printStatistics(query);
 
             he.sendResponseHeaders(200, response.length());
             OutputStream os = he.getResponseBody();

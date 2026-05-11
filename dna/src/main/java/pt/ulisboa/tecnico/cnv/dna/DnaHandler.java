@@ -18,6 +18,10 @@ import com.sun.net.httpserver.HttpHandler;
 
 import static pt.ulisboa.tecnico.cnv.dna.Dna.runDna;
 
+import pt.ulisboa.tecnico.cnv.common.URLHelper;
+import pt.ulisboa.tecnico.cnv.complexity.ComplexityRecord;
+import pt.ulisboa.tecnico.cnv.javassist.tools.WorkloadAnalyser;
+
 public class DnaHandler implements HttpHandler, RequestHandler<Map<String, String>, String> {
 
     /**
@@ -55,6 +59,8 @@ public class DnaHandler implements HttpHandler, RequestHandler<Map<String, Strin
         String query = requestedUri.getRawQuery();
         Map<String, String> parameters = queryToMap(query);
 
+        WorkloadAnalyser.resetComplexityRecordsForCurrentThread();
+
         try {
             String seq1Param = URLDecoder.decode(parameters.getOrDefault("seq1", "seq1:ATGC"), StandardCharsets.UTF_8);
             String seq2Param = URLDecoder.decode(parameters.getOrDefault("seq2", "seq2:ATGC"), StandardCharsets.UTF_8);
@@ -65,6 +71,15 @@ public class DnaHandler implements HttpHandler, RequestHandler<Map<String, Strin
             boolean stopOnFirst = Boolean.parseBoolean(stopOnFirstParam);
 
             String response = handleWorkload(seq1Param, seq2Param, minLength, stopOnFirst);
+            
+            long tid = Thread.currentThread().getId();
+            ComplexityRecord cr = WorkloadAnalyser.getThreadComplexityRecords().get(tid);
+            if (cr != null) {
+                cr.setRequestType("dna");
+                cr.setParamSignature(URLHelper.createParamSignature(parameters));
+                cr.setDnaParams(minLength, seq1Param.length(), seq2Param.length(), stopOnFirst);
+          }
+            WorkloadAnalyser.printStatistics(query);
 
             he.sendResponseHeaders(200, response.getBytes().length);
             OutputStream os = he.getResponseBody();
