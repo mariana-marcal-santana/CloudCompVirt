@@ -16,6 +16,10 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 
+import pt.ulisboa.tecnico.cnv.common.URLHelper;
+import pt.ulisboa.tecnico.cnv.complexity.ComplexityRecord;
+import pt.ulisboa.tecnico.cnv.javassist.tools.WorkloadAnalyser;
+
 public class FractalsHandler implements HttpHandler, RequestHandler<Map<String, String>, String> {
 
     /**
@@ -55,12 +59,25 @@ public class FractalsHandler implements HttpHandler, RequestHandler<Map<String, 
         String query = requestedUri.getRawQuery();
         Map<String, String> parameters = queryToMap(query);
 
+        WorkloadAnalyser.resetComplexityRecordsForCurrentThread();
+
         try {
             int width = Integer.parseInt(parameters.getOrDefault("w", "800"));
             int height = Integer.parseInt(parameters.getOrDefault("h", "600"));
             int iterations = Integer.parseInt(parameters.getOrDefault("iterations", "100"));
 
             String response = handleWorkload(width, height, iterations);
+
+            long tid = Thread.currentThread().getId();
+            ComplexityRecord cr = WorkloadAnalyser.getThreadComplexityRecords().get(tid);
+            if (cr != null) {
+                cr.setRequestType("fractals");
+                cr.setParamSignature(URLHelper.createParamSignature(parameters));
+                cr.setWidth(width);
+                cr.setHeight(height);
+                cr.setMaxIterations(iterations);
+            }
+            WorkloadAnalyser.printStatistics(query);
 
             he.sendResponseHeaders(200, response.length());
             OutputStream os = he.getResponseBody();

@@ -50,9 +50,9 @@ public class WorkloadAnalyser extends CodeDumper {
         super.transform(behavior);
         behavior.insertAfter(String.format("%s.incBehavior(\"%s\");", WorkloadAnalyser.class.getName(), behavior.getLongName()));
         
-        if (behavior.getName().equals("main")) {
-            behavior.insertAfter(String.format("%s.printStatistics();", WorkloadAnalyser.class.getName()));
-        }
+        // if (behavior.getName().equals("main")) {
+        //     behavior.insertAfter(String.format("%s.printStatistics();", WorkloadAnalyser.class.getName()));
+        // }
     }
     
     @Override
@@ -78,11 +78,11 @@ public class WorkloadAnalyser extends CodeDumper {
         try {
             File file = new File("complexity/complexities.csv");
             boolean writeHeader = !file.exists() || file.length() == 0;
-            String header = "requestType, width, height, maxIterations, size, F, K, seedMode, stopOnExtinction, inLength, seq1Length, seq2Length, stopOnFirst, nmethods, nblocks, ninsts";
+            String header = "requestType, width, height, maxIterations, size, F, K, seedMode, stopOnExtinction, inLength, seq1Length, seq2Length, stopOnFirst, nmethods, nblocks, ninsts\n";
             
             try (FileWriter writer = new FileWriter(file, true)) {
                 if (writeHeader) { writer.write(header); }
-                writer.write(cr.toCsvKey());
+                writer.write(cr.toCsvKey() + "\n");
             }
         } catch (IOException e) {
             e.printStackTrace();

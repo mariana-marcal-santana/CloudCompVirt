@@ -11,7 +11,7 @@ import pt.ulisboa.tecnico.cnv.grayscott.GrayScottHandler;
 
 public class WebServer {
     public static void main(String[] args) throws Exception {
-        ComplexityStorage.createTable();
+        //ComplexityStorage.createTable();
         HttpServer server = HttpServer.create(new InetSocketAddress(8000), 0);
         server.setExecutor(java.util.concurrent.Executors.newCachedThreadPool());
         server.createContext("/", new RootHandler());
