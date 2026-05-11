@@ -20,11 +20,11 @@ import com.sun.net.httpserver.HttpHandler;
 import pt.ulisboa.tecnico.cnv.common.URLHelper;
 import pt.ulisboa.tecnico.cnv.complexity.Complexity;
 import pt.ulisboa.tecnico.cnv.complexity.ComplexityCollector;
-import pt.ulisboa.tecnico.cnv.complexity.MetricsStorage;
+import pt.ulisboa.tecnico.cnv.complexity.ComplexityStorage;
 
 public class FractalsHandler implements HttpHandler, RequestHandler<Map<String, String>, String> {
 
-    private final MetricsStorage metricsStorage = MetricsStorage.getInstance();
+    private final ComplexityStorage complexityStorage = ComplexityStorage.getInstance();
 
     /**
      * Entrypoint for the workload.
@@ -93,8 +93,8 @@ public class FractalsHandler implements HttpHandler, RequestHandler<Map<String, 
             os.write(errorResponse.getBytes());
             os.close();
         } finally {
-            // store na MetricsStorage por agora
-            ComplexityCollector.endRequestAndStore(metricsStorage); // TODO: guardar na DynamoDB 
+            // store na ComplexityStorage por agora
+            ComplexityCollector.endRequestAndStore(complexityStorage); // TODO: guardar na DynamoDB 
         }
     }
 

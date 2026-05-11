@@ -4,18 +4,18 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class MetricsStorage {
+public class ComplexityStorage {
     
     //TODO: in the future DymanoDB instance, for now just a collection of ComplexityRecords
 
-    private static MetricsStorage instance;
+    private static ComplexityStorage instance;
     private final List<ComplexityRecord> complexityRecords = Collections.synchronizedList(new ArrayList<>());
 
-    public MetricsStorage() {}
+    public ComplexityStorage() {}
 
     // thread-safe synchronized access
-    public static synchronized MetricsStorage getInstance() {
-        if (instance == null) instance = new MetricsStorage();
+    public static synchronized ComplexityStorage getInstance() {
+        if (instance == null) instance = new ComplexityStorage();
         return instance;
     }
 

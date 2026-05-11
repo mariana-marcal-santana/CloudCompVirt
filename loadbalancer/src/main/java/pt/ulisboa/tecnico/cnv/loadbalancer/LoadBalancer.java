@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import pt.ulisboa.tecnico.cnv.complexity.Complexity;
 import pt.ulisboa.tecnico.cnv.complexity.ComplexityRecord;
-import pt.ulisboa.tecnico.cnv.complexity.MetricsStorage;
+import pt.ulisboa.tecnico.cnv.complexity.ComplexityStorage;
 //import pt.ulisboa.tecnico.cnv.autoscaler.AutoScaler;
 import pt.ulisboa.tecnico.cnv.common.URLHelper;
 
@@ -35,7 +35,7 @@ public class LoadBalancer {
     private static final double EC2_LAMBDA_THRESHOLD = 1_000_000.0; // complexity threshold
     
     // Components
-    private final MetricsStorage metricsStorage;
+    private final ComplexityStorage complexityStorage;
     private final AutoScaler autoScaler;
     // private final LambdaClient lambdaClient;
     private final HttpClient httpClient;
@@ -45,7 +45,7 @@ public class LoadBalancer {
     private final Map<String, AtomicInteger> workerLoads = new ConcurrentHashMap<>();
     
     public LoadBalancer() {
-        this.metricsStorage = new MetricsStorage();
+        this.complexityStorage = new ComplexityStorage();
         // this.lambdaClient = LambdaClient.create();
         this.httpClient = HttpClient.newHttpClient();
         this.autoScaler = new AutoScaler(this, ec2Workers, workerLoads);

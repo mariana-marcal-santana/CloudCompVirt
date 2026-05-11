@@ -19,7 +19,7 @@ public class ComplexityCollector {
         }
     }
 
-    public static void endRequestAndStore(MetricsStorage storage) {
+    public static void endRequestAndStore(ComplexityStorage storage) {
         ComplexityRecord rec = currentRecord.get();
         if (rec != null && rec.getEstimatedComplexity() > 0) {
             storage.add(rec);

@@ -10,8 +10,8 @@ public class Complexity {
         String requestType = URLHelper.extractRequestType(path);
         String paramSignature = URLHelper.createParamSignature(params);
 
-        // Usar o singleton do MetricsStorage (está no mesmo pacote)
-        ComplexityRecord record = MetricsStorage.getInstance().getLatestComplexity(requestType, paramSignature);
+        // Usar o singleton do ComplexityStorage (está no mesmo pacote)
+        ComplexityRecord record = ComplexityStorage.getInstance().getLatestComplexity(requestType, paramSignature);
 
         if (record != null) {
             return record.getEstimatedComplexity();
