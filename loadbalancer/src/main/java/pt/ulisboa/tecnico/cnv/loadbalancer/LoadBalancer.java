@@ -139,28 +139,6 @@ public class LoadBalancer {
             
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             
-            // TODO : verificar -> acho que os CRs não vao ser guardados aqui mas sim pelo WorkloadAnalyser quando este é chamado nos handlers 
-            // // Extract complexity from response header (set by worker)
-            // String complexityStr = response.headers().firstValue("X-Complexity").orElse("0");
-            
-            // // Store complexity using the constructor
-            // if (!"0".equals(complexityStr)) {
-            //     double complexity = Double.parseDouble(complexityStr);
-            //     Map<String, String> params = URLHelper.queryToMap(query);
-            //     String paramSignature = URLHelper.createParamSignature(params);
-                
-            //     // Using the convenience constructor (auto-sets timestamp)
-            //     ComplexityRecord record = new ComplexityRecord(
-            //         requestType,
-            //         paramSignature,
-            //         complexity
-            //     );
-                
-            //     metricsStorage.add(record);
-            //     System.out.printf("Worker %s returned and stored complexity: %.2f for %s%n", 
-            //         worker.ip, complexity, requestType);
-            // }
-            
             return response.body();
             
         } finally {
@@ -181,31 +159,6 @@ public class LoadBalancer {
             
     //         InvokeResponse response = lambdaClient.invoke(invokeRequest);
     //         String result = response.payload().asUtf8String();
-            
-    //         // Parse complexity from Lambda response
-    //         try {
-    //             com.google.gson.JsonObject jsonResponse = new com.google.gson.Gson().fromJson(
-    //                 result, com.google.gson.JsonObject.class);
-                
-    //             if (jsonResponse.has("complexity")) {
-    //                 double complexity = jsonResponse.get("complexity").getAsDouble();
-    //                 String paramSignature = URLHelper.createParamSignature(params);
-                    
-    //                 // Using the constructor with all fields explicitly
-    //                 ComplexityRecord record = new ComplexityRecord(
-    //                     requestType,
-    //                     paramSignature,
-    //                     complexity,
-    //                     System.currentTimeMillis()
-    //                 );
-                    
-    //                 metricsStorage.storeComplexity(record);
-    //                 System.out.printf("Lambda returned and stored complexity: %.2f for %s%n", 
-    //                     complexity, requestType);
-    //             }
-    //         } catch (Exception e) {
-    //             System.out.println("Could not extract complexity from Lambda response: " + e.getMessage());
-    //         }
             
     //         return result;
             
