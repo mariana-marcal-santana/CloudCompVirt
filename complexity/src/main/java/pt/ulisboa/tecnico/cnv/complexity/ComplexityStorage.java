@@ -57,7 +57,7 @@ public class ComplexityStorage {
 
     public static void storeDnaComplexity(long complexity, int minLength, int seq1Length, int seq2Length, boolean stopOnFirst) {
         ComplexityRecord cr = new ComplexityRecord();
-        cr.setRequestType("FRACTALS");
+        cr.setRequestType("DNA");
         cr.setDnaParams(minLength, seq1Length, seq2Length, stopOnFirst);
         cr.setComplexity(complexity);
         complexityTable.putItem(cr);
