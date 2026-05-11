@@ -15,6 +15,7 @@
     <modules>
         <module>common</module>
         <module>complexity</module>
+        <module>javassist</module>
         <module>fractals</module>
         <module>dna</module>
         <module>grayscott</module>
