@@ -1,5 +1,11 @@
 package pt.ulisboa.tecnico.cnv.fractals;
 
+import com.amazonaws.services.lambda.runtime.Context;
+import com.amazonaws.services.lambda.runtime.RequestHandler;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
+
+import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -10,21 +16,7 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.imageio.ImageIO;
-
-import com.amazonaws.services.lambda.runtime.Context;
-import com.amazonaws.services.lambda.runtime.RequestHandler;
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpHandler;
-
-import pt.ulisboa.tecnico.cnv.common.URLHelper;
-import pt.ulisboa.tecnico.cnv.complexity.Complexity;
-import pt.ulisboa.tecnico.cnv.complexity.ComplexityCollector;
-import pt.ulisboa.tecnico.cnv.complexity.ComplexityStorage;
-
 public class FractalsHandler implements HttpHandler, RequestHandler<Map<String, String>, String> {
-
-    private final ComplexityStorage complexityStorage = ComplexityStorage.getInstance();
 
     /**
      * Entrypoint for the workload.
@@ -63,23 +55,12 @@ public class FractalsHandler implements HttpHandler, RequestHandler<Map<String, 
         String query = requestedUri.getRawQuery();
         Map<String, String> parameters = queryToMap(query);
 
-
-        // MÉTRICAS (por agora complexidade) TODO: refactor para usar instrumentação real 
-        String requestType = "fractals";
-        String paramSignature = URLHelper.createParamSignature(parameters);
-        ComplexityCollector.startRequest(requestType, paramSignature);
-
         try {
             int width = Integer.parseInt(parameters.getOrDefault("w", "800"));
             int height = Integer.parseInt(parameters.getOrDefault("h", "600"));
             int iterations = Integer.parseInt(parameters.getOrDefault("iterations", "100"));
 
             String response = handleWorkload(width, height, iterations);
-
-            // estimar complexidade (placeholder ate termos javassist tools)
-            String fullPath = he.getRequestURI().getPath();
-            double complexity = Complexity.estimateComplexity(query, fullPath);
-            ComplexityCollector.setComplexity(complexity);
 
             he.sendResponseHeaders(200, response.length());
             OutputStream os = he.getResponseBody();
@@ -92,9 +73,6 @@ public class FractalsHandler implements HttpHandler, RequestHandler<Map<String, 
             OutputStream os = he.getResponseBody();
             os.write(errorResponse.getBytes());
             os.close();
-        } finally {
-            // store na ComplexityStorage por agora
-            ComplexityCollector.endRequestAndStore(complexityStorage); // TODO: guardar na DynamoDB 
         }
     }
 
