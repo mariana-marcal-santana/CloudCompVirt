@@ -82,7 +82,7 @@ public class WorkloadAnalyser extends CodeDumper {
             
             try (FileWriter writer = new FileWriter(file, true)) {
                 if (writeHeader) { writer.write(header); }
-                writer.write(cr.toCsvKey() + "\n");
+                writer.write(cr.toCsvKey().replace("null", "-") + "\n");
             }
         } catch (IOException e) {
             e.printStackTrace();
