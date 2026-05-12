@@ -91,7 +91,7 @@ public class WorkloadAnalyser extends CodeDumper {
         try {
             File file = new File("complexity/complexities.csv");
             boolean writeHeader = !file.exists() || file.length() == 0;
-            String header = "requestType, width, height, maxIterations, size, F, K, seedMode, stopOnExtinction, minLength, seq1Length, seq2Length, stopOnFirst, nmethods, nblocks, ninsts, weightedCost\n";
+            String header = "requestType,width,height,maxIterations,size,F,K,seedMode,stopOnExtinction,minLength,seq1Length,seq2Length,stopOnFirst,nmethods,nblocks,ninsts,weightedComplexity\n";
             
             try (FileWriter writer = new FileWriter(file, true)) {
                 if (writeHeader) { writer.write(header); }

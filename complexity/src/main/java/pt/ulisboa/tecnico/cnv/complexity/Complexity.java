@@ -17,6 +17,8 @@ public class Complexity {
         //     return record.getEstimatedComplexity();
         // }
 
+        // TODO: se não tivermos muitas workloads com as quais comparar -> fallback na heurística / se tivermos estimar 
+
         return heuristicComplexity(requestType, params);
     }
 

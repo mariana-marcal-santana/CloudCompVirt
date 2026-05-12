@@ -153,7 +153,7 @@ public class ComplexityRecord {
                 return String.format("%s,null,null,%d,%d,%.6f,%.6f,%s,%b,null,null,null,null,%d,%d,%d,%d",
                         requestType, maxIterations, size, F, K, seedMode, stopOnExtinction, nmethods, nblocks, ninsts, weightedCost);
             case "dna":
-                return String.format("%s,null,null,null,null,null,null,null,null,%d,%d,%d,%b,%d,%d,%d, %d",
+                return String.format("%s,null,null,null,null,null,null,null,null,%d,%d,%d,%b,%d,%d,%d,%d",
                         requestType, minLength, seq1Length, seq2Length, stopOnFirst, nmethods, nblocks, ninsts, weightedCost);
             default:
                 return "";

@@ -1,9 +1,14 @@
 package pt.ulisboa.tecnico.cnv.complexity;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import software.amazon.awssdk.enhanced.dynamodb.*;
 import software.amazon.awssdk.enhanced.dynamodb.model.CreateTableEnhancedRequest;
+import software.amazon.awssdk.enhanced.dynamodb.model.ScanEnhancedRequest;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.DescribeTableRequest;
 import software.amazon.awssdk.services.dynamodb.model.ListTablesResponse;
 import software.amazon.awssdk.services.dynamodb.model.ProvisionedThroughput;
@@ -61,5 +66,45 @@ public class ComplexityStorage {
         cr.setDnaParams(minLength, seq1Length, seq2Length, stopOnFirst);
         cr.setComplexity(complexity);
         complexityTable.putItem(cr);
+    }
+
+    public static List<ComplexityRecord> getFractalsRecords() {
+        return getRecordsByRequestType("FRACTALS");
+    }
+
+    public static List<ComplexityRecord> getGrayscottRecords() {
+        return getRecordsByRequestType("GRAYSCOTT");
+    }
+
+    public static List<ComplexityRecord> getDnaRecords() {
+        return getRecordsByRequestType("DNA");
+    }
+
+    private static List<ComplexityRecord> getRecordsByRequestType(String requestType) {
+        List<ComplexityRecord> records = new ArrayList<>();
+        
+        try {
+
+            var request = ScanEnhancedRequest.builder()
+                    .filterExpression(Expression.builder()
+                            .expression("requestType = :requestType")
+                            .putExpressionValue(":requestType", AttributeValue.builder().s(requestType).build())
+                            .build())
+                    .build();
+            
+            var results = complexityTable.scan(request);
+            results.items().forEach(records::add);
+            
+            // If you have a lot of records, you might need to handle pagination:
+            // while (results.lastEvaluatedKey() != null) {
+            //     request = request.toBuilder().exclusiveStartKey(results.lastEvaluatedKey()).build();
+            //     results = complexityTable.scan(request);
+            //     results.items().forEach(records::add);
+            // }
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return records;
     }
 }
