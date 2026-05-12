@@ -124,7 +124,8 @@ public class LoadBalancer {
             return "{\"error\":\"No workers available\"}";
         }
         
-        // Increment load counter
+        // Increment 
+        //  counter
         workerLoads.get(worker.ip).incrementAndGet();
         
         try {

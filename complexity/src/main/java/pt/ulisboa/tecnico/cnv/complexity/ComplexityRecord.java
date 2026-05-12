@@ -6,7 +6,7 @@ public class ComplexityRecord {
     private double complexity;
     private long timestamp;
 
-    public long nmethods, nblocks, ninsts;
+    public long nmethods, nblocks, ninsts, weightedCost;
 
     // Fractals (maxIterations also for Gray‑Scott)
     public int width, height, maxIterations;
@@ -147,23 +147,23 @@ public class ComplexityRecord {
         // requestType, width, height, maxIterations, size, F, K, seedMode, stopOnExtinction, minLength, seq1Length, seq2Length, stopOnFirst, nmethods, nblocks, ninsts
         switch (requestType.toLowerCase()) {
             case "fractals":
-                return String.format("%s,%d,%d,%d,null,null,null,null,null,null,null,null,null,%d,%d,%d",
-                        requestType, width, height, maxIterations, nmethods, nblocks, ninsts);
+                return String.format("%s,%d,%d,%d,null,null,null,null,null,null,null,null,null,%d,%d,%d,%d",
+                        requestType, width, height, maxIterations, nmethods, nblocks, ninsts, weightedCost);
             case "grayscott":
-                return String.format("%s,null,null,%d,%d,%.6f,%.6f,%s,%b,null,null,null,null,%d,%d,%d",
-                        requestType, maxIterations, size, F, K, seedMode, stopOnExtinction, nmethods, nblocks, ninsts);
+                return String.format("%s,null,null,%d,%d,%.6f,%.6f,%s,%b,null,null,null,null,%d,%d,%d,%d",
+                        requestType, maxIterations, size, F, K, seedMode, stopOnExtinction, nmethods, nblocks, ninsts, weightedCost);
             case "dna":
-                return String.format("%s,null,null,null,null,null,null,null,null,%d,%d,%d,%b,%d,%d,%d",
-                        requestType, minLength, seq1Length, seq2Length, stopOnFirst, nmethods, nblocks, ninsts);
+                return String.format("%s,null,null,null,null,null,null,null,null,%d,%d,%d,%b,%d,%d,%d, %d",
+                        requestType, minLength, seq1Length, seq2Length, stopOnFirst, nmethods, nblocks, ninsts, weightedCost);
             default:
                 return "";
         }
     }
 
     public void reset() {
-        // TODO: check if more is needed to reset
         nmethods = 0;
         nblocks = 0;
         ninsts = 0;
+        weightedCost = 0;
     }
 }

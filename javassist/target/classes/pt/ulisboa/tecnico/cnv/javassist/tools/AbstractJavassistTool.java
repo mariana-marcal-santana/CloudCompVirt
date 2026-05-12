@@ -13,7 +13,9 @@ import javassist.CtClass;
 import javassist.bytecode.AccessFlag;
 import javassist.bytecode.BadBytecode;
 import javassist.bytecode.CodeAttribute;
+import javassist.bytecode.CodeIterator;
 import javassist.bytecode.LineNumberAttribute;
+import javassist.bytecode.Opcode;
 import javassist.bytecode.analysis.ControlFlow;
 import javassist.bytecode.analysis.ControlFlow.Block;
 
@@ -136,6 +138,49 @@ public abstract class AbstractJavassistTool implements ClassFileTransformer {
         }
 
         return bytecode;
+    }
+
+    protected int computeBlockWeight(BasicBlock block) throws BadBytecode {
+        CtBehavior behavior = block.getBehavior();
+        CodeAttribute ca = behavior.getMethodInfo().getCodeAttribute();
+        CodeIterator ci = ca.iterator();
+        int startPos = block.getPosition();
+        int endPos = startPos + block.getLength();
+        int weight = 0;
+        ci.move(startPos);
+        while (ci.hasNext() && ci.lookAhead() < endPos) {
+            int index = ci.next();
+            int opcode = ci.byteAt(index);
+            weight += getOpcodeWeight(opcode);
+        }
+        return weight;
+    }
+
+    // TODO: check if weights are reasonable, maybe calibrate (?)
+    protected int getOpcodeWeight(int opcode) {
+        switch (opcode) {
+            // float/double arithmetic
+            case Opcode.DADD: case Opcode.DSUB: return 5;
+            case Opcode.DMUL: case Opcode.DDIV: return 8;
+            case Opcode.DCMPL: case Opcode.DCMPG: return 4;
+            // array accesses
+            case Opcode.DALOAD: case Opcode.DASTORE: return 6;
+            case Opcode.IALOAD: case Opcode.IASTORE: return 4;
+            case Opcode.AALOAD: case Opcode.AASTORE: return 3;
+            // acess to fields
+            case Opcode.GETFIELD: case Opcode.PUTFIELD: return 3;
+            case Opcode.GETSTATIC: case Opcode.PUTSTATIC: return 2;
+            // method invocations
+            case Opcode.INVOKEVIRTUAL: case Opcode.INVOKESTATIC: return 5;
+            case Opcode.INVOKEINTERFACE: return 6;
+            case Opcode.INVOKESPECIAL: return 4;
+            // integer arithmetic
+            case Opcode.IADD: case Opcode.ISUB: return 1;
+            case Opcode.IMUL: return 2;
+            case Opcode.IDIV: case Opcode.IREM: return 4;
+            // loads, jumps, etc
+            default: return 1;
+        }
     }
 
     @Override
