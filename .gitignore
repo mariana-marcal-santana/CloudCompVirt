@@ -6,3 +6,4 @@
 *.fasta
 *.html
 .vscode
+models/venv
