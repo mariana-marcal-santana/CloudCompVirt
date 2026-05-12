@@ -17,7 +17,7 @@ def load_and_prepare_data(csv_file_path, target_column, columns_to_drop):
 
     # Drop unwanted columns
     existing_columns_to_drop = [col for col in columns_to_drop if col in df.columns]
-    df = df.drop(columns=existing_columns_to_drop, axis=1)
+    df = df.drop(columns=existing_columns_to_drop)
     
     print(f"Shape after dropping columns: {df.shape}")
     print(f"Remaining columns: {df.columns.tolist()}")
@@ -25,6 +25,8 @@ def load_and_prepare_data(csv_file_path, target_column, columns_to_drop):
     # Separate features (X) and target (y)
     X = df.drop(columns=[target_column])
     y = df[target_column]
+    X = X.apply(pd.to_numeric, errors='coerce')
+    y = pd.to_numeric(y, errors='coerce')
     
     # Handle missing values (if any)
     if X.isnull().any().any():
