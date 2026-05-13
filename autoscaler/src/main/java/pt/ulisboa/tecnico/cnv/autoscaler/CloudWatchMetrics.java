@@ -1,4 +1,4 @@
-package pt.ulisboa.tecnico.cnv.cloudwatch;
+package pt.ulisboa.tecnico.cnv.autoscaler;
 
 import java.time.Instant;
 import java.util.Date;
