@@ -16,7 +16,7 @@ import com.amazonaws.services.ec2.model.Instance;
 public class HealthMonitor implements Runnable {
 
     private static final int MAX_FAILURES = 3;
-    private static final Duration CHECK_INTERVAL = Duration.ofSeconds(60);
+    private static final Duration MONITORING_INTERVAL = Duration.ofSeconds(60);
 
     private final Set<String> healthyInstances = ConcurrentHashMap.newKeySet();
     private final Map<String, Integer> failureCounter = new ConcurrentHashMap<>();
@@ -30,11 +30,11 @@ public class HealthMonitor implements Runnable {
 
         while (true) {
 
-            List<Instance> runningInstances = getRunningInstances(); // placeholder
+            List<Instance> runningInstances = EC2Handler.getInstances();
 
-            if (runningInstances.isEmpty()) {
-                resetState();
-            } else {
+            // if (runningInstances.isEmpty()) {
+            //     resetState();
+            // } else {
 
                 Set<String> activeIps = new HashSet<>();
 
@@ -47,34 +47,32 @@ public class HealthMonitor implements Runnable {
                     if (isHealthy) {
                         healthyInstances.add(ip);
                         failureCounter.remove(ip);
-                        // TODO add to instance registry
+                        InstanceRecords.getInstanceIpMap().putIfAbsent(ip, new InstanceRecord(instance.getInstanceId()));
                     } else {
                         int currentFails = failureCounter.getOrDefault(ip, 0) + 1;
                         failureCounter.put(ip, currentFails);
-                        
                         if (healthyInstances.contains(ip) && currentFails < MAX_FAILURES) {
-                            // TODO add to instance registry as unhealthy
-                            System.out.println("TODO");
-                        }
-                        else  {
+                            InstanceRecords.getInstanceIpMap().putIfAbsent(ip, new InstanceRecord(instance.getInstanceId()));
+                        } else  {
                             healthyInstances.remove(ip);
-                            // TODO remove from instance registry
-                        }          
+                            InstanceRecords.getInstanceIpMap().remove(ip);
+                        }             
                     }
                 }
 
-                // remove IPs that no longer exist
-                healthyInstances.retainAll(activeIps);
-                failureCounter.keySet().retainAll(activeIps);
-            }
+                if(runningInstances.isEmpty()){
+                    InstanceRecords.getInstanceIpMap().clear();
+                    healthyInstances.clear();
+                    failureCounter.clear();
 
-            try {
-                Thread.sleep(CHECK_INTERVAL.toMillis());
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return;
+                }else{
+                    failureCounter.keySet().retainAll(activeIps);
+                    healthyInstances.retainAll(activeIps);
+                }
+                try{
+                    Thread.sleep(MONITORING_INTERVAL.toMillis());
+                }catch (InterruptedException ignored){}
             }
-        }
     }
 
     private boolean checkHealth(HttpClient client, String ip) {
@@ -93,14 +91,4 @@ public class HealthMonitor implements Runnable {
         }
     }
 
-    private void resetState() {
-        healthyInstances.clear();
-        failureCounter.clear();
-        // TODO clear instance registry
-    }
-
-    // placeholder TODO remove
-    private List<Instance> getRunningInstances() {
-        return List.of();
-    }
 }
