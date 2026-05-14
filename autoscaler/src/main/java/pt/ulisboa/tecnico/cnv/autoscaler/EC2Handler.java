@@ -10,16 +10,12 @@ import java.util.*;
 
 public class EC2Handler {
 
-    private final AmazonEC2 ec2;
-
-    public EC2Handler() {
-        this.ec2 = AmazonEC2ClientBuilder.standard()
+    private static final AmazonEC2 ec2 = AmazonEC2ClientBuilder.standard()
                 .withRegion("us-east-1")
                 .withCredentials(DefaultAWSCredentialsProviderChain.getInstance())
-                .build();
-    }
+                .build();;
 
-    public List<Instance> getInstances() {
+    public static List<Instance> getInstances() {
         if (ec2 == null) {
             System.out.println("AmazonEC2 not initialized.");
             return Collections.emptyList();
